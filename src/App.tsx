@@ -3,7 +3,8 @@ import type { AppRoute, PublicBootstrapData } from './types/lms';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { EnquiryForm } from './components/EnquiryForm';
-import { GlassModal, LiquidButton } from './components/glass';
+import { GlassModal } from './components/glass';
+import { STATIC_PUBLIC_BOOTSTRAP } from './data/staticBootstrap';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { CoursesPage } from './pages/CoursesPage';
@@ -15,9 +16,7 @@ import { ContactPage } from './pages/ContactPage';
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>({ name: 'home' });
-  const [publicData, setPublicData] = useState<PublicBootstrapData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [publicData, setPublicData] = useState<PublicBootstrapData>(STATIC_PUBLIC_BOOTSTRAP);
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const [quickEnquiryCourse, setQuickEnquiryCourse] = useState<string | null>(null);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
@@ -35,20 +34,21 @@ export default function App() {
     return () => window.removeEventListener('gmp-quota-exceeded', handler);
   }, []);
 
+  // Hydrate live institute data when Express/Cloud SQL backend is available;
+  // silently keep bundled STATIC_PUBLIC_BOOTSTRAP on static deployments (e.g. Vercel).
   const fetchPublicBootstrap = useCallback(async () => {
     try {
-      setLoadError(null);
       const res = await fetch('/api/public/bootstrap');
-      const json = await res.json();
-      if (!res.ok) {
-        setLoadError(json.error || 'Could not load institute website.');
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/json')) {
         return;
       }
-      setPublicData(json);
+      const json = (await res.json()) as PublicBootstrapData;
+      if (json && Array.isArray(json.courses) && json.courses.length > 0) {
+        setPublicData(json);
+      }
     } catch {
-      setLoadError('Unable to reach server. Please refresh in a moment.');
-    } finally {
-      setLoading(false);
+      // Static host without /api backend: continue using bundled data
     }
   }, []);
 
@@ -96,115 +96,85 @@ export default function App() {
       <Navbar
         route={route}
         onNavigate={navigate}
-        logoUrl={publicData?.settings['logoUrl']}
-        shortName={publicData?.settings['instituteName'] || 'Bright Future Computer Training Centre'}
+        logoUrl={publicData.settings['logoUrl']}
+        shortName={publicData.settings['instituteName'] || 'Bright Future Computer Training Centre'}
       />
 
       <main className="flex-1">
-        {loading && !publicData ? (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
-            <div className="h-12 w-2/3 rounded-2xl bubble-card animate-pulse" />
-            <div className="h-64 w-full rounded-3xl bubble-card animate-pulse" />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="h-44 rounded-2xl bubble-card animate-pulse" />
-              <div className="h-44 rounded-2xl bubble-card animate-pulse" />
-              <div className="h-44 rounded-2xl bubble-card animate-pulse" />
-            </div>
-          </div>
-        ) : loadError && !publicData ? (
-          <div className="max-w-xl mx-auto px-4 py-20 text-center">
-            <div className="bubble-card rounded-3xl p-8 space-y-4">
-              <h1 className="font-display text-2xl font-bold text-[#071B49] dark:text-white">
-                Connection Interrupted
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300">{loadError}</p>
-              <LiquidButton variant="primary" onClick={() => void fetchPublicBootstrap()}>
-                Retry Loading
-              </LiquidButton>
-            </div>
-          </div>
-        ) : publicData ? (
-          <>
-            {route.name === 'home' && (
-              <HomePage
-                data={publicData}
-                onNavigate={navigate}
-                compareIds={compareIds}
-                onToggleCompare={handleToggleCompare}
-                onEnquireCourse={handleQuickEnquire}
-              />
-            )}
+        {route.name === 'home' && (
+          <HomePage
+            data={publicData}
+            onNavigate={navigate}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onEnquireCourse={handleQuickEnquire}
+          />
+        )}
 
-            {route.name === 'about' && <AboutPage data={publicData} onNavigate={navigate} />}
+        {route.name === 'about' && <AboutPage data={publicData} onNavigate={navigate} />}
 
-            {route.name === 'courses' && (
-              <CoursesPage
-                courses={publicData.courses}
-                initialCategory={route.category}
-                compareIds={compareIds}
-                onToggleCompare={handleToggleCompare}
-                onEnquireCourse={handleQuickEnquire}
-                onNavigate={navigate}
-              />
-            )}
+        {route.name === 'courses' && (
+          <CoursesPage
+            courses={publicData.courses}
+            initialCategory={route.category}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onEnquireCourse={handleQuickEnquire}
+            onNavigate={navigate}
+          />
+        )}
 
-            {route.name === 'course-detail' && (
-              <CourseDetailPage
-                slug={route.slug}
-                courses={publicData.courses}
-                branches={publicData.branches}
-                settings={publicData.settings}
-                compareIds={compareIds}
-                onToggleCompare={handleToggleCompare}
-                onNavigate={navigate}
-              />
-            )}
-
-            {route.name === 'compare' && (
-              <CompareCoursesPage
-                courses={publicData.courses}
-                compareIds={compareIds}
-                onToggleCompare={handleToggleCompare}
-                onNavigate={navigate}
-              />
-            )}
-
-            {route.name === 'campus' && <CampusPage data={publicData} />}
-
-            {route.name === 'verify' && <VerifyCertificatePage />}
-
-            {route.name === 'contact' && <ContactPage data={publicData} />}
-          </>
-        ) : null}
-      </main>
-
-      {publicData && (
-        <Footer
-          settings={publicData.settings}
-          branches={publicData.branches}
-          onNavigate={navigate}
-        />
-      )}
-
-      {/* Global Liquid Glass Quick Enquiry Modal for all 18 course cards */}
-      {publicData && (
-        <GlassModal
-          open={quickEnquiryCourse !== null}
-          onClose={() => setQuickEnquiryCourse(null)}
-          title={quickEnquiryCourse ? `Enquire: ${quickEnquiryCourse}` : 'Admission Enquiry'}
-          subtitle="Bright Future Computer Training Centre · Faridabad"
-        >
-          <EnquiryForm
-            key={quickEnquiryCourse || 'modal-enquiry'}
+        {route.name === 'course-detail' && (
+          <CourseDetailPage
+            slug={route.slug}
             courses={publicData.courses}
             branches={publicData.branches}
-            defaultCourse={quickEnquiryCourse || ''}
-            contactPhone={publicData.settings['contactPhone']}
-            whatsappNumber={publicData.settings['whatsappNumber']}
-            embedded
+            settings={publicData.settings}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onNavigate={navigate}
           />
-        </GlassModal>
-      )}
+        )}
+
+        {route.name === 'compare' && (
+          <CompareCoursesPage
+            courses={publicData.courses}
+            compareIds={compareIds}
+            onToggleCompare={handleToggleCompare}
+            onNavigate={navigate}
+          />
+        )}
+
+        {route.name === 'campus' && <CampusPage data={publicData} />}
+
+        {route.name === 'verify' && <VerifyCertificatePage />}
+
+        {route.name === 'contact' && <ContactPage data={publicData} />}
+      </main>
+
+      <Footer
+        settings={publicData.settings}
+        branches={publicData.branches}
+        onNavigate={navigate}
+      />
+
+      {/* Global Liquid Glass Quick Enquiry Modal for all 18 course cards */}
+      <GlassModal
+        open={quickEnquiryCourse !== null}
+        onClose={() => setQuickEnquiryCourse(null)}
+        title={quickEnquiryCourse ? `Enquire: ${quickEnquiryCourse}` : 'Admission Enquiry'}
+        subtitle="Bright Future Computer Training Centre · Faridabad"
+      >
+        <EnquiryForm
+          key={quickEnquiryCourse || 'modal-enquiry'}
+          courses={publicData.courses}
+          branches={publicData.branches}
+          defaultCourse={quickEnquiryCourse || ''}
+          contactPhone={publicData.settings['contactPhone']}
+          whatsappNumber={publicData.settings['whatsappNumber']}
+          embedded
+        />
+      </GlassModal>
     </div>
   );
 }

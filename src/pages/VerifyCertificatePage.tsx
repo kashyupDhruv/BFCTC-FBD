@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertTriangle, Award, CheckCircle2, Search, ShieldCheck } from 'lucide-react';
 import { BubbleCard, BubbleIcon, FloatingSphere, LiquidButton } from '../components/glass';
+import { STATIC_CERTIFICATES } from '../data/staticBootstrap';
 
 interface VerifiedCertificate {
   id: number;
@@ -33,16 +34,29 @@ export function VerifyCertificatePage() {
       const res = await fetch(
         `/api/public/certificates/verify?certificateNo=${encodeURIComponent(trimmed)}`,
       );
-      const data = await res.json();
-      if (!res.ok || !data.certificate) {
-        setError(data.error || 'No certificate record found for that certificate number.');
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (!res.ok || !data.certificate) {
+          setError(data.error || 'No certificate record found for that certificate number.');
+          return;
+        }
+        setResult(data.certificate);
         return;
       }
-      setResult(data.certificate);
     } catch {
-      setError('Unable to reach the verification registry. Please try again.');
+      // Fall back to static demonstration registry when hosted statically on Vercel
     } finally {
       setLoading(false);
+    }
+
+    const staticMatch = STATIC_CERTIFICATES.find(
+      (item) => item.certificateNo.toUpperCase() === trimmed.toUpperCase(),
+    );
+    if (staticMatch) {
+      setResult(staticMatch);
+    } else {
+      setError('No certificate record found for that certificate number.');
     }
   };
 

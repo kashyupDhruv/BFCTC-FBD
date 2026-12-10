@@ -190,6 +190,8 @@ export function BranchMap({ branches }: BranchMapProps) {
     return null;
   }
 
+  const activeBranch = branches.find((b) => b.id === activeBranchId) || branches[0];
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
       <div className="lg:col-span-5 flex flex-col gap-4">
@@ -263,14 +265,14 @@ export function BranchMap({ branches }: BranchMapProps) {
             />
           </APIProvider>
         ) : (
-          <div className="w-full h-[420px] rounded-2xl flex flex-col items-center justify-center p-8 text-center">
-            <MapPin className="w-9 h-9 text-[#D9AD45] mb-3" />
-            <h4 className="font-display text-lg font-bold text-[#071B49] dark:text-white">
-              Interactive Campus Map
-            </h4>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-md">
-              Select either campus on the left to open verified directions directly in Google Maps.
-            </p>
+          <div className="relative w-full h-[420px] rounded-2xl overflow-hidden border border-white/15 bg-[#071B49]">
+            <iframe
+              title={`Map of ${activeBranch.name}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(activeBranch.mapQuery)}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+              className="w-full h-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
         )}
       </div>

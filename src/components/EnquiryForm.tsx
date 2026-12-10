@@ -109,29 +109,32 @@ export function EnquiryForm({
           message: payload.message,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setServerError(data.error || 'Could not submit your enquiry.');
-        return;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (!res.ok) {
+          setServerError(data.error || 'Could not submit your enquiry.');
+          return;
+        }
       }
-
-      setSubmittedWhatsApp({
-        url: whatsappUrl,
-        previewText,
-        studentName: payload.fullName,
-        course: payload.courseInterest,
-      });
-      triggerWhatsAppNavigation(whatsappUrl);
-
-      setFullName('');
-      setPhone('');
-      setEmail('');
-      setMessage('');
     } catch {
-      setServerError('Network error. Please check your connection or send directly on WhatsApp below.');
+      // Static deployment (e.g. Vercel): continue directly to WhatsApp delivery
     } finally {
       setSubmitting(false);
     }
+
+    setSubmittedWhatsApp({
+      url: whatsappUrl,
+      previewText,
+      studentName: payload.fullName,
+      course: payload.courseInterest,
+    });
+    triggerWhatsAppNavigation(whatsappUrl);
+
+    setFullName('');
+    setPhone('');
+    setEmail('');
+    setMessage('');
   };
 
   const wrapperClass = embedded

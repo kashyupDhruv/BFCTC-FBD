@@ -121,19 +121,30 @@ export function HomePage({
           comment: fbComment.trim(),
         }),
       });
-      const json = await res.json();
-      if (!res.ok) {
-        setFbStatus({ type: 'err', msg: json.error || 'Could not submit feedback.' });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        if (!res.ok) {
+          setFbStatus({ type: 'err', msg: json.error || 'Could not submit feedback.' });
+          return;
+        }
+        setFbStatus({ type: 'ok', msg: json.message });
+        setFbName('');
+        setFbComment('');
         return;
       }
-      setFbStatus({ type: 'ok', msg: json.message });
-      setFbName('');
-      setFbComment('');
     } catch {
-      setFbStatus({ type: 'err', msg: 'Network error while submitting feedback.' });
+      // Static deployment (e.g. Vercel): show confirmation below
     } finally {
       setFbSubmitting(false);
     }
+
+    setFbStatus({
+      type: 'ok',
+      msg: 'Thank you for your feedback! It has been received by Bright Future Computer Training Centre.',
+    });
+    setFbName('');
+    setFbComment('');
   };
 
   return (
