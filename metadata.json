@@ -1,0 +1,6 @@
+{
+  "name": "Bright Future Computer Training Centre",
+  "description": "Official educational institute website, complete 18-course catalogue, and role-based Student, Faculty, and Admin Learning Management Portal for Bright Future Computer Training Centre, Faridabad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
