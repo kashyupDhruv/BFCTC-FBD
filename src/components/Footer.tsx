@@ -1,4 +1,4 @@
-import { Moon, Phone, Sun, MessageCircle, MapPin, ShieldCheck } from 'lucide-react';
+import { Mail, Phone, MessageCircle, MapPin, ShieldCheck } from 'lucide-react';
 import type { AppRoute, Branch } from '../types/lms';
 import { GENERATED_ASSETS } from '../types/lms';
 import { SafeImage } from './SafeImage';
@@ -7,13 +7,12 @@ interface FooterProps {
   settings: Record<string, string>;
   branches: Branch[];
   onNavigate: (route: AppRoute) => void;
-  darkMode: boolean;
-  onToggleTheme: () => void;
 }
 
-export function Footer({ settings, branches, onNavigate, darkMode, onToggleTheme }: FooterProps) {
+export function Footer({ settings, branches, onNavigate }: FooterProps) {
   const phone = settings['contactPhone'] || '+91 9992369151';
   const whatsapp = (settings['whatsappNumber'] || '919992369151').replace(/\D/g, '');
+  const email = settings['contactEmail'] || 'rktiitm@gmail.com';
   let certifications: string[] = [];
   try {
     certifications = JSON.parse(settings['certificationsJson'] || '[]');
@@ -156,6 +155,13 @@ export function Footer({ settings, branches, onNavigate, darkMode, onToggleTheme
                 <span className="font-mono-tabular">{phone}</span>
               </a>
               <a
+                href={`mailto:${email}`}
+                className="flex items-center gap-2.5 text-sm font-medium text-slate-200 hover:text-[#B9E5FF] transition-colors break-all"
+              >
+                <Mail className="w-4 h-4 text-[#D9AD45] shrink-0" aria-hidden="true" />
+                <span>{email}</span>
+              </a>
+              <a
                 href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
                   'Hello Bright Future Computer Training Centre, I would like admission information for your courses.',
                 )}`}
@@ -184,20 +190,6 @@ export function Footer({ settings, branches, onNavigate, darkMode, onToggleTheme
               )}
             </div>
 
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-[#B9E5FF]/25 text-xs font-medium text-[#EAF4FF] transition-colors cursor-pointer"
-              >
-                {darkMode ? (
-                  <Sun className="w-3.5 h-3.5 text-[#D9AD45]" />
-                ) : (
-                  <Moon className="w-3.5 h-3.5 text-[#B9E5FF]" />
-                )}
-                <span>{darkMode ? 'Switch to Ice-Blue Light Mode' : 'Switch to Midnight Glass Mode'}</span>
-              </button>
-            </div>
           </div>
         </div>
 

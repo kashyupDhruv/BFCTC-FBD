@@ -20,23 +20,13 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const [quickEnquiryCourse, setQuickEnquiryCourse] = useState<string | null>(null);
-  const [darkMode, setDarkMode] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return localStorage.getItem('bf_theme') !== 'light';
-  });
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
-  // Sync dark mode class on <html>
+  // Enforce dark-only theme permanently
   useEffect(() => {
-    const root = document.documentElement;
-    if (darkMode) {
-      root.classList.add('dark');
-      localStorage.setItem('bf_theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('bf_theme', 'light');
-    }
-  }, [darkMode]);
+    document.documentElement.classList.add('dark');
+    localStorage.removeItem('bf_theme');
+  }, []);
 
   // Listen to Google Maps Platform Demo Key Quota Event (Case A)
   useEffect(() => {
@@ -142,8 +132,6 @@ export default function App() {
                 compareIds={compareIds}
                 onToggleCompare={handleToggleCompare}
                 onEnquireCourse={handleQuickEnquire}
-                darkMode={darkMode}
-                onToggleTheme={() => setDarkMode((d) => !d)}
               />
             )}
 
@@ -195,8 +183,6 @@ export default function App() {
           settings={publicData.settings}
           branches={publicData.branches}
           onNavigate={navigate}
-          darkMode={darkMode}
-          onToggleTheme={() => setDarkMode((d) => !d)}
         />
       )}
 

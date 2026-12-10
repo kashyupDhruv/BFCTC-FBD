@@ -156,6 +156,9 @@ export function createApiRouter(): Router {
       if (!settings['whatsappNumber'] || settings['whatsappNumber'].includes('9643117042')) {
         settings['whatsappNumber'] = '919992369151';
       }
+      if (!settings['contactEmail'] || settings['contactEmail'] !== 'rktiitm@gmail.com') {
+        settings['contactEmail'] = 'rktiitm@gmail.com';
+      }
       if (!settings['heroHeadline'] || settings['heroHeadline'] === 'Build Your Skills. Shape Your Future.') {
         settings['heroHeadline'] = 'Learn Today. Lead Tomorrow.';
       }

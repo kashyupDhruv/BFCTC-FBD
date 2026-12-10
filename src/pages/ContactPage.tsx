@@ -12,7 +12,7 @@ export function ContactPage({ data }: ContactPageProps) {
   const { settings, branches, courses } = data;
   const phone = settings['contactPhone'] || '+91 9992369151';
   const whatsapp = (settings['whatsappNumber'] || '919992369151').replace(/\D/g, '');
-  const email = settings['contactEmail'] || 'admissions@brightfuturecentre.in';
+  const email = settings['contactEmail'] || 'rktiitm@gmail.com';
 
   return (
     <div className="relative overflow-hidden">

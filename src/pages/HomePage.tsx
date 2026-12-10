@@ -10,13 +10,11 @@ import {
   Layers,
   Laptop,
   Megaphone,
-  Moon,
   Palette,
   Phone,
   Scale,
   ShieldCheck,
   Star,
-  Sun,
   Users,
 } from 'lucide-react';
 import type { AppRoute, PublicBootstrapData } from '../types/lms';
@@ -40,8 +38,6 @@ interface HomePageProps {
   compareIds: number[];
   onToggleCompare: (courseId: number) => void;
   onEnquireCourse: (courseTitle: string) => void;
-  darkMode: boolean;
-  onToggleTheme: () => void;
 }
 
 export function HomePage({
@@ -50,8 +46,6 @@ export function HomePage({
   compareIds,
   onToggleCompare,
   onEnquireCourse,
-  darkMode,
-  onToggleTheme,
 }: HomePageProps) {
   const { settings, courses, branches, faculty, announcements, feedback } = data;
   const featuredCourses = courses.filter((c) => c.featured).slice(0, 6);
@@ -208,15 +202,6 @@ export function HomePage({
                 className="font-medium text-white/90 hover:text-[#B9E5FF] transition-colors cursor-pointer"
               >
                 Compare Courses{compareIds.length > 0 ? ` (${compareIds.length})` : ''}
-              </button>
-              <button
-                type="button"
-                onClick={onToggleTheme}
-                aria-label={darkMode ? 'Switch to light theme' : 'Switch to dark theme'}
-                className="inline-flex items-center gap-1.5 font-medium text-[#F4CE6A] hover:text-white transition-colors cursor-pointer"
-              >
-                {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                <span>{darkMode ? 'Light' : 'Dark'}</span>
               </button>
             </div>
           </div>

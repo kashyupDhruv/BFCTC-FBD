@@ -1,11 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildWhatsAppEnquiryMessage,
+  buildWhatsAppEnquiryUrl,
   calculateAttendanceSummary,
   calculateGrade,
   canAccessBatchMutation,
   filterCourses,
   formatDurationLabel,
+  normalizeWhatsAppNumber,
   sanitizeSafeUrl,
   validateEnquiryInput,
   validatePhone,
@@ -122,3 +125,34 @@ test('formatDurationLabel preserves supplied durations without inventing duratio
   assert.equal(formatDurationLabel(null), 'Confirmed at Admission');
   assert.equal(formatDurationLabel(''), 'Confirmed at Admission');
 });
+
+test('WhatsApp enquiry builders target 919992369151 and encode full submitted enquiry details', () => {
+  assert.equal(normalizeWhatsAppNumber('9992369151'), '919992369151');
+  assert.equal(normalizeWhatsAppNumber('+91 9992369151'), '919992369151');
+  assert.equal(normalizeWhatsAppNumber(''), '919992369151');
+
+  const msg = buildWhatsAppEnquiryMessage({
+    fullName: 'Aarav Verma',
+    phone: '9876543210',
+    email: 'aarav@example.com',
+    courseInterest: 'CCA – Certificate in Computer Application',
+    branchName: 'Branch 1 – Sanjay Colony (Main Campus)',
+    message: 'Prefer morning batch',
+  });
+  assert.ok(msg.includes('Bright Future Computer Training Centre'));
+  assert.ok(msg.includes('Aarav Verma'));
+  assert.ok(msg.includes('9876543210'));
+  assert.ok(msg.includes('CCA – Certificate in Computer Application'));
+  assert.ok(msg.includes('Branch 1 – Sanjay Colony (Main Campus)'));
+  assert.ok(msg.includes('Prefer morning batch'));
+
+  const url = buildWhatsAppEnquiryUrl('9992369151', {
+    fullName: 'Aarav Verma',
+    phone: '9876543210',
+    courseInterest: 'DCA – Diploma in Computer Application',
+  });
+  assert.ok(url.startsWith('https://wa.me/919992369151?text='));
+  assert.ok(decodeURIComponent(url).includes('Aarav Verma'));
+  assert.ok(decodeURIComponent(url).includes('DCA – Diploma in Computer Application'));
+});
+

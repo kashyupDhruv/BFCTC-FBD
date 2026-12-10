@@ -132,3 +132,54 @@ export function formatDurationLabel(duration: string | null | undefined): string
   }
   return 'Confirmed at Admission';
 }
+
+export interface WhatsAppEnquiryPayload {
+  fullName?: string;
+  phone?: string;
+  email?: string;
+  courseInterest?: string;
+  branchName?: string;
+  message?: string;
+}
+
+export function normalizeWhatsAppNumber(rawNumber: string | null | undefined): string {
+  const digits = (rawNumber || '').replace(/\D/g, '');
+  if (!digits) return '919992369151';
+  if (digits.length === 10) return `91${digits}`;
+  return digits;
+}
+
+export function buildWhatsAppEnquiryMessage(payload: WhatsAppEnquiryPayload): string {
+  const lines: string[] = [
+    '*New Admission Enquiry – Bright Future Computer Training Centre*',
+  ];
+  const fullName = payload.fullName?.trim();
+  const phone = payload.phone?.trim();
+  const email = payload.email?.trim();
+  const course = payload.courseInterest?.trim();
+  const branch = payload.branchName?.trim();
+  const message = payload.message?.trim();
+
+  if (fullName) lines.push(`*Student Name:* ${fullName}`);
+  if (phone) lines.push(`*Mobile Number:* ${phone}`);
+  if (email) lines.push(`*Email:* ${email}`);
+  if (course) lines.push(`*Course of Interest:* ${course}`);
+  if (branch) lines.push(`*Preferred Campus:* ${branch}`);
+  if (message) lines.push(`*Message / Batch Preference:* ${message}`);
+
+  if (lines.length === 1) {
+    lines.push('Hello, I would like admission details and batch timings.');
+  }
+
+  return lines.join('\n');
+}
+
+export function buildWhatsAppEnquiryUrl(
+  whatsappNumber: string | null | undefined,
+  payload: WhatsAppEnquiryPayload,
+): string {
+  const digits = normalizeWhatsAppNumber(whatsappNumber);
+  const text = buildWhatsAppEnquiryMessage(payload);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+}
+

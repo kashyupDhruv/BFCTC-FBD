@@ -72,7 +72,7 @@ const INITIAL_SETTINGS: Record<string, string> = {
     'Industry-aligned computer education, software engineering, accounting systems, CAD design, and applied digital labs across two modern campuses in Faridabad.',
   contactPhone: '+91 9992369151',
   whatsappNumber: '919992369151',
-  contactEmail: 'admissions@brightfuturecentre.in',
+  contactEmail: 'rktiitm@gmail.com',
   aboutIntro:
     'Bright Future Computer Training Centre is a dedicated technology and vocational computer institute in Faridabad committed to practical, project-led computing education for students, job seekers, and working professionals.',
   vision:
@@ -501,6 +501,7 @@ async function runSeed(): Promise<void> {
       ['logoAffiliationLabel', 'Bright Future Computer Training Centre'],
       ['contactPhone', '+91 9992369151'],
       ['whatsappNumber', '919992369151'],
+      ['contactEmail', 'rktiitm@gmail.com'],
       ['aboutIntro', INITIAL_SETTINGS.aboutIntro],
       ['heroHeadline', 'Learn Today. Lead Tomorrow.'],
     ];
@@ -583,7 +584,7 @@ async function runSeed(): Promise<void> {
     .insert(users)
     .values([
       {
-        email: 'admin@brightfuture.edu.in',
+        email: 'rktiitm@gmail.com',
         passwordHash: hashPassword('BrightAdmin@2026'),
         role: 'admin',
         fullName: 'Institute Administrator (Demo)',
